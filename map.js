@@ -74,6 +74,8 @@ const terrainPanel=(()=>{
   }
   function latValid(g){return g.lat.validity.valid && g.lon.validity.valid}
   function refresh(){
+    window.sectionView.change(groups.map(g=>rockies.places.findIndex(([,a,b])=>
+      a===g.lat.valueAsNumber && b===g.lon.valueAsNumber)))
     layer.replaceChildren()
     const near=new Set()
     groups.forEach(g=>{
@@ -122,5 +124,10 @@ const terrainPanel=(()=>{
     refresh()
   }
   reset()
-  return {update,reset}
+  function place(site,index){
+    const [name,lat,lon]=rockies.places[index]
+    groups[site].set(lat,lon,name)
+    refresh()
+  }
+  return {update,reset,place}
 })()

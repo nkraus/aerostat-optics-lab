@@ -42,7 +42,7 @@ progress{width:100%;height:10px;accent-color:#73edd7}
 .count{margin-top:6px;color:#ffdb80}
 @media(max-width:800px){.mapgrid{grid-template-columns:1fr;gap:8px}.site input{min-width:0;font-size:16px!important}}
 </style>
-<link rel="stylesheet" href="console.css?v=6">
+<link rel="stylesheet" href="console.css?v=7">
 <main>
 <header><div><h1>Aerostat optics lab</h1><small>Interactive simulation · 0–500 ft</small></div>
 <nav aria-label="Lab views"><button data-view="console" aria-pressed="true">Console</button><button data-view="terrain" aria-pressed="false">Terrain</button><button data-view="events" aria-pressed="false">Event log</button></nav></header>
@@ -63,16 +63,34 @@ progress{width:100%;height:10px;accent-color:#73edd7}
 <div class="selector" aria-label="Monitor source" role="group"><button data-feed="0" aria-pressed="false">Telescope A</button><button data-feed="2" aria-pressed="true">Combined</button><button data-feed="1" aria-pressed="false">Telescope B</button></div>
 <p id="lock"></p>
 </section>
-<aside><h2>Simulation controls</h2><label>Shared height <output id="ft"></output><input type="range" min="0" max="500" value="320" id="height"></label>
+<aside><h2>Simulation controls</h2><label>Shared height <output id="ft"></output><input type="range" min="0" max="500" value="320" id="height" aria-label="Shared height"></label>
 <div class="row"><button data-h="0">Park</button><button data-h="320">320 ft</button><button data-h="500">500 ft</button></div>
 <hr>
 <label>Simulated fault<select id="fault"><option value="none">Normal operation</option><option value="stall">Winch stall · B</option><option value="mirror">Mirror misalignment · B</option><option value="scope">Telescope misalignment · A</option><option value="clock">Clock drift · B</option><option value="loss">Dropped frames · B</option></select></label>
-<label>Chart blur <output id="amt"></output><input id="blur" type="range" min="0" max="8" value="3"></label>
+<label>Chart blur <output id="amt"></output><input id="blur" aria-label="Chart blur" type="range" min="0" max="8" value="3"></label>
 <div class="row"><button id="pause">Pause</button><button id="stop">Stop</button><button id="reset">Reset</button></div>
 </aside>
 </div>
 <div id="consoleTerrain">
 <section id="actual">
+<div id="cross">
+<div class="row"><h2>A to B · Elevation profile</h2><button id="trial">Try Bear Lake → Sprague Lake</button></div>
+<div class="coords">
+<label>Moving viewpoint A<select id="fromSite"></select></label>
+<label>Fixed marker B<select id="toSite"></select></label>
+</div>
+<p id="sectionNotice" hidden></p>
+<div id="sectionBody">
+<div class="row"><strong id="route"></strong><b id="clearance" role="status"></b></div>
+<p>Elevation in feet above sea level · vertical scale exaggerated</p>
+<svg id="sectionChart" role="img" height="266"></svg>
+<div class="keys"><span>Current sightline</span><span>Below terrain</span><span>Ground reference</span></div>
+<label>Lift above telescope A <output id="sectionHeight"></output><input id="lift" aria-label="Lift above telescope A" type="range" min="0" max="500" value="320"></label>
+<div id="motion"></div>
+<footer>This profile follows the shared lift at A. B stays 6 ft above ground. The 6 ft ground reference at A and the lifted line include Earth curvature. Sampled terrain excludes trees, buildings and refraction.</footer>
+</div>
+</div>
+
 <div class="row"><h2>Terrain at both sites</h2><small>Mapzen elevation · north up</small></div>
 <p>The dotted line crosses each site from west to east. The graph below traces that line. Each map uses its own elevation scale.</p>
 <div id="locations"></div>
@@ -120,4 +138,4 @@ progress{width:100%;height:10px;accent-color:#73edd7}
 </section>
 <section id="events" hidden><div class="row"><h2>Session events</h2><button id="save">Export CSV</button></div><div id="log"></div></section>
 <footer>Accelerated illustration with generated test charts. No physical sensors, hardware control or flight guidance. <a href="https://github.com/nkraus/aerostat-optics-lab">Source and assumptions</a></footer>
-</main><script src="model.js?v=2"></script><script src="rockies.js"></script><script src="terrain.js?v=5"></script><script src="elevation.js"></script><script src="map.js?v=6"></script><script src="station.js"></script><script src="ranges.js"></script><script src="app.js?v=6"></script></html>
+</main><script src="model.js?v=2"></script><script src="rockies.js"></script><script src="terrain.js?v=5"></script><script src="elevation.js"></script><script src="crossings.js"></script><script src="section.js"></script><script src="map.js?v=7"></script><script src="station.js"></script><script src="ranges.js"></script><script src="app.js?v=7"></script></html>

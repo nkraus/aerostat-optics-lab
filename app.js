@@ -97,6 +97,7 @@ function render(){
   const r=readout(s), missing=s.fault==='loss'
   showTracks(r)
   terrainPanel.update(s.heights)
+  window.sectionView.update(s,paused)
   window.rangeLab.update(s.heights)
   const label=paused?'Paused · '+r.state:r.state
   el('status').textContent=label

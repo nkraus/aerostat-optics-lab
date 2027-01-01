@@ -80,3 +80,14 @@ dd{margin:0;font-weight:600}
 .location svg{background:#0b1f28;margin:8px 0}
 #demo>summary{cursor:pointer;color:#c2e6f0;padding:10px 0}
 @media(max-width:720px){#locations{grid-template-columns:1fr}.location svg text{font-size:20px}}
+#cross{border-bottom:1px solid #38515f;margin-bottom:20px;padding-bottom:16px}
+#cross .coords{margin:14px 0}
+#cross select{margin-bottom:0}
+#sectionChart{font:12px system-ui;fill:#d1dfe6;background:#0d1f2a;height:266px}
+#cross .keys{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:14px;margin:10px 0 16px}
+.keys span:before{content:"";display:inline-block;width:24px;margin-right:6px;vertical-align:middle;border-top:3px solid #73edd7}
+.keys span:nth-child(2):before{border-color:#ff9978}
+.keys span:last-child:before{border-top:2px dashed #e5ebf4}
+#motion{color:#ffcd8d}
+#cross #lift{padding:0;background:transparent;width:100%;margin:12px 0}
+@media(max-width:550px){#cross .coords{grid-template-columns:1fr}}

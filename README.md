@@ -43,6 +43,14 @@ If remote tiles fail, a labeled fallback uses the bundled Colorado grid where a 
 * [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) via AWS Open Data, [N40W106](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N40/N40W106.hgt.gz), provides the map relief, six-arcsecond site grid and nearest native cell estimates at named summits. [Terrain source credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). These elevations are approximate, not surveyed summit heights.
 * The bundled snapshot covers 40.20–40.45° north, −105.85 to −105.45° longitude. No live service or API key is required.
 
+## A to B elevation profile
+
+Choose any two different Colorado presets on the Console or Terrain tab. For a changing example, select **Try Bear Lake → Sprague Lake**, then move the profile slider from 0 to 320 ft and back. It shares the console height command and follows the animated lift at A. The route endpoint at B is a fixed marker 6 ft above the ground, regardless of the second platform animation. A also starts 6 ft above ground.
+
+The solid line represents the current view, with salmon segments inside terrain. The dashed line keeps the original ground reference. Elevation is exaggerated vertically. This idealized comparison includes Earth curvature but omits atmospheric refraction, vegetation, structures and instrument quality. The status describes the sampled model only.
+
+The bundled crossings.js snapshot covers 36 fixed Colorado paths in both directions. It uses the N40W106 height grid cited above, sampled at roughly 24 m intervals and rounded to feet. Records contain distance in miles, midspan curvature in feet, terrain samples and precomputed directional display transitions over the 0–500 ft slider range. The independent local terrain maps may differ slightly due to grid resolution. Custom coordinates display only those separate maps.
+
 ## Lens and height comparison
 
 The collapsed optional lens comparison uses independent fictional terrain profiles, never the entered coordinates. The shared height animation moves each viewpoint above a 6 ft baseline. Panels spaced every 3 miles represent 10 ft wide objects centered 10 ft above the profile. The solid arrow ends at the farthest panel with its center clear of intervening terrain and a projected width of at least 20 pixels on a hypothetical 6 µm sensor. The dashed line shows the baseline result.

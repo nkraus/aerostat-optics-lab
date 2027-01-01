@@ -199,3 +199,23 @@ test('isolated spikes do not flatten map contrast or modify the elevation sample
   assert.ok(scale(75)-scale(25)>.45)
   assert.equal(grid[0],-5000)
 })
+
+const exampleSection=require('./section')
+test('Colorado paths connect all distinct preset pairs in both directions',()=>{
+  for(let a=0;a<9;a++)for(let b=0;b<9;b++){
+    const route=exampleSection(a,b)
+    if(a===b){assert.equal(route,null);continue}
+    const reverse=exampleSection(b,a)
+    assert.deepEqual(route.points,reverse.points.slice().reverse())
+    assert.ok(route.points.every(Number.isFinite))
+    assert.ok(route.miles>0 && route.bend>=0)
+    assert.ok(route.clearAt>=0 && route.clearAt<=501)
+  }
+})
+test('profile rejects custom sites and clears only on a suitable example',()=>{
+  assert.equal(exampleSection(-1,2),null)
+  assert.equal(exampleSection(1,9),null)
+  assert.equal(exampleSection(1,2).clearAt,501)
+  assert.ok(exampleSection(1,8).clearAt>0 && exampleSection(1,8).clearAt<320)
+  assert.equal(exampleSection(8,1).clearAt,501)
+})
