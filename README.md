@@ -13,8 +13,20 @@ Try 500 ft, then select a fault. The middle of each test chart shows how fine de
 * The charts use browser canvas blur where supported. The output averages the two frames equally. It can soften a sharp frame and does not reconstruct lost detail.
 * Pause freezes simulated time. Stop blanks the feeds until reset. Reset also clears the local event history.
 
-This educational demo has no hardware interfaces, real camera inputs, navigation, terrain, actual optical feedback or flight dynamics. The 500 ft slider limit is a display range only. It conveys no permission or assessment of safe operation.
+This educational demo has no hardware interfaces, real camera inputs, navigation, actual optical feedback or flight dynamics. The 500 ft slider limit is a display range only. It conveys no permission or assessment of safe operation.
 
 ## Tests
 
 Run `node --test test.js` with Node.js 22. Tests exercise the simulation state in model.js. The browser UI is in app.js.
+
+## Local terrain explorer
+
+Each site accepts a preset, a map click or decimal coordinates inside the displayed Colorado rectangle. Use negative longitudes. The map loads the local catalog automatically and highlights the union of both searches. Each list shows up to three nearest named summits, with approximate horizontal distances and grid elevations. A combined AB marker means the points are close together on the map. Sites near an edge may have neighbors outside the catalog.
+
+Ground estimates interpolate a six-arcsecond grid. The animation adds each platform’s simulated height to its own ground estimate. Geography does not feed the chart renderer, gimbals or camera pairing. Points represent examples only and imply no permission to operate equipment. Reset restores the two example lakes. Coordinates are processed locally and excluded from CSV logs.
+
+### Data credits
+
+* [USGS GNIS Colorado domestic names](https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames_CO_Text.zip) provides 88 Summit records and nine example places.
+* [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) via AWS Open Data, [N40W106](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N40/N40W106.hgt.gz), provides the map relief, six-arcsecond site grid and nearest native cell estimates at named summits. [Terrain source credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). These elevations are approximate, not surveyed summit heights.
+* The bundled snapshot covers 40.20–40.45° north, −105.85 to −105.45° longitude. No live service or API key is required.

@@ -74,6 +74,7 @@ function record(message){
 function render(){
   const r=readout(s), missing=s.fault==='loss'
   showTracks(r)
+  terrainPanel.update(s.heights)
   const label=paused?'Paused · '+r.state:r.state
   el('status').textContent=label
   el('status').style.color=r.ready?'#83edd5':'#ffc26d'
@@ -120,6 +121,7 @@ el('blur').oninput=render
 el('pause').onclick=()=>{paused=!paused;render()}
 el('stop').onclick=()=>{s.stopped=true;s.streak=0;paused=false;render()}
 el('reset').onclick=()=>{
+  terrainPanel.reset()
   s=start();paused=false;previous='';events=[]
   el('height').value=320;el('fault').value='none';el('blur').value=3;render()
 }

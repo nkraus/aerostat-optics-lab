@@ -70,3 +70,34 @@ test('reversal discards earlier synchronization',()=>{
   }
   assert.ok(readout(s).ready)
 })
+
+const rockies=require('./rockies')
+const {localPoint,siteInfo}=require('./terrain')
+test('map rejects invalid or out-of-area coordinates',()=>{
+  for(const pair of [[NaN,-105.7],[40.3,NaN],[40.5,-105.5],[40.2,-105.4],[null,null]]){
+    assert.equal(siteInfo(rockies,...pair,3),null)
+  }
+})
+test('all four map corners interpolate the correct grid cells',()=>{
+  for(const [lat,row] of [[40.45,0],[40.2,150]])for(const [lon,col] of [[-105.85,0],[-105.45,240]]){
+    const site=siteInfo(rockies,lat,lon,3)
+    assert.ok(Math.abs(site.ground-rockies.grid[row][col]/.3048)<.001)
+  }
+})
+test('all local summits are mapped and lookup respects radius',()=>{
+  assert.equal(rockies.peaks.length,88)
+  for(const [,a,b] of rockies.peaks)assert.ok(localPoint(a,b))
+  for(const [,a,b] of rockies.places){
+    const lists=[1,3,5].map(r=>{
+      const {peaks}=siteInfo(rockies,a,b,r)
+      assert.ok(peaks.every((p,i)=>p.miles<=r && (!i||p.miles>=peaks[i-1].miles)))
+      return peaks.length
+    })
+    assert.ok(lists[0]<=lists[1]&&lists[1]<=lists[2])
+  }
+})
+test('Chasm Lake and Bear Lake show distinct nearby peaks',()=>{
+  const names=site=>siteInfo(rockies,...rockies.places.find(p=>p[0]===site).slice(1),3).peaks.map(p=>p.name)
+  assert.equal(names('Bear Lake')[0],'Glacier Knobs')
+  assert.ok(names('Chasm Lake').includes('Longs Peak'))
+})
