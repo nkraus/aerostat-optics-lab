@@ -1,0 +1,44 @@
+# Copy to config.toml and edit. Every number here is a placeholder until you
+# have measured it on your own hardware.
+
+[target]                      # what both telescopes look at
+lat = 40.2548614              # Longs Peak
+lon = -105.6162398
+elevation_m = 4346
+
+[stations.A]
+lat = 40.31319
+lon = -105.64824
+elevation_m = 2890
+height_m = 30.5               # mirror above telescope; 30.5 m = 100 ft
+polar_bearing = 0             # true compass bearing of the mount's polar axis
+# Mirror gimbal: telemetry radio on the ground, paired with one on the T7
+mirror_port = "/dev/ttyUSB0"
+mirror_baud = 57600
+yaw_offset = 0.0              # found by trimming during `run`
+pitch_offset = 0.0
+# Telescope mount: a serial port, or "udp:<address>" for the mount's Wi-Fi
+mount = "/dev/ttyACM0"
+mount_baud = 115200
+signs = [1, 1]                # flip one if `calibrate` says so
+# Guide camera: these two lines come from `calibrate`
+guide_camera = 0
+boresight = [640.0, 480.0]
+to_axes = [[0.007, 0.0], [0.0, 0.007]]
+
+[stations.B]
+lat = 40.2584
+lon = -105.60484
+elevation_m = 3590
+height_m = 30.5
+polar_bearing = 0
+mirror_port = "/dev/ttyUSB1"
+mirror_baud = 57600
+yaw_offset = 0.0
+pitch_offset = 0.0
+mount = "/dev/ttyACM1"
+mount_baud = 115200
+signs = [1, 1]
+guide_camera = 1
+boresight = [640.0, 480.0]
+to_axes = [[0.007, 0.0], [0.0, 0.007]]

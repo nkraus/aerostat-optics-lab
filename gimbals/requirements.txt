@@ -1,0 +1,3 @@
+pymavlink
+pyserial
+opencv-python-headless
