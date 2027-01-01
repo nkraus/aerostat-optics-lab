@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aerostat optics lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0c1921;color:#edf6f5;font:15px/1.5 system-ui;font-variant-numeric:tabular-nums}
+main{max-width:1150px;margin:auto;padding:3vw}header,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+h1{font-size:clamp(26px,4vw,42px);letter-spacing:-.045em;margin:0}h2{font-size:18px;margin:0}small,p,footer{color:#afc7cf}small{font:12px monospace;letter-spacing:.1em}
+section,aside,article{background:#142731;border:1px solid #29414b;border-radius:16px;padding:18px;min-width:0}
+.grid,.feeds{display:grid;grid-template-columns:1.8fr 1fr;gap:14px;margin:18px 0}.feeds{grid-template-columns:repeat(3,1fr)}
+button,select{background:#223c49;color:inherit;font:inherit;padding:8px 12px;border:1px solid #47616c;border-radius:8px;cursor:pointer}button:hover{background:#30515f}select,input{width:100%;margin:7px 0 14px;accent-color:#6ce1c7}
+label{display:block;color:#c7dbe4}output,b{color:#83edd5}output{float:right}
+#status{font-weight:600;border-radius:24px;background:#203b46;padding:8px 17px}#stop{color:#ffae98}
+svg,canvas{display:block;width:100%;border-radius:10px;margin:12px 0}svg{background:linear-gradient(#173543,#27515a);font:14px monospace}
+canvas{background:#08171c}p{margin:6px 0 14px}footer{font-size:13px;padding:8px 0}a{color:#83edd5}#log{font:13px/1.7 monospace;color:#bad1db;white-space:pre-line}
+@media(max-width:760px){.grid,.feeds{grid-template-columns:1fr}section,aside,article{padding:12px}canvas{max-height:230px;object-fit:contain}}
+</style>
+<main>
+<header><div><small>SIMULATION ONLY &nbsp; / &nbsp; 00–500 FT</small><h1>Aerostat optics lab</h1></div><div id="status" role="status"></div></header>
+<div class="grid">
+<section><div class="row"><h2>Paired ascent</h2><small id="delta"></small></div>
+<svg id="sky" viewBox="0 0 600 310" role="img" aria-label="Two illustrated platforms with three tethers each above ground telescopes"></svg>
+<div class="row"><span id="a"></span><span id="b"></span></div>
+<p id="lock"></p></section>
+<aside><label>Shared height <output id="ft"></output><input type="range" min="0" max="500" value="320" id="height"></label>
+<div class="row"><button data-h="0">Park</button><button data-h="320">320 ft</button><button data-h="500">500 ft</button></div>
+<p>Move both platforms and watch the camera pair reacquire alignment.</p>
+<label>Simulated fault<select id="fault"><option value="none">Normal operation</option><option value="stall">Winch stall · B</option><option value="mirror">Mirror misalignment · B</option><option value="clock">Clock drift · B</option><option value="loss">Dropped frames · B</option></select></label>
+<label>Chart blur <output id="amt"></output><input id="blur" type="range" min="0" max="8" value="3"></label>
+<div class="row"><button id="pause">Pause</button><button id="stop">Stop</button><button id="reset">Reset</button></div>
+</aside></div>
+<div class="row"><h2>Synthetic camera feeds</h2><small id="skew"></small></div>
+<div class="feeds">
+<article>Channel A<canvas width="400" height="230"></canvas><small id="ta"></small></article>
+<article>Channel B<canvas width="400" height="230"></canvas><small id="tb"></small></article>
+<article>Paired output<canvas width="400" height="230"></canvas><small id="pair"></small></article>
+</div>
+<section><div class="row"><h2>Session events</h2><button id="save">Export CSV</button></div><div id="log"></div></section>
+<footer>Accelerated illustration with generated test charts. No physical sensors, hardware control or flight guidance. <a href="https://github.com/nkraus/aerostat-optics-lab">Source and assumptions</a></footer>
+</main><script src="model.js"></script><script src="app.js"></script></html>
