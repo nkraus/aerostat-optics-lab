@@ -64,3 +64,19 @@ dd{margin:0;font-weight:600}
 #rangeLab p{font-size:14px}
 #rangeLab>p:last-of-type{margin:14px 0 0}
 @media(max-width:740px){#profiles{grid-template-columns:1fr}.plot svg{font-size:17px}}
+#actual{margin:14px 0}
+#terrain #actual{padding:0 0 18px;border:0;border-radius:0;border-bottom:1px solid #426171;margin:0 0 18px}
+#locations{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.location{--accent:#73edd7}
+.location+.location{--accent:#ffc26d}
+.location h3,.location b{margin:0;color:var(--accent)}
+.location .position,.location .range,.location .source{color:#c3d7dd;font-size:14px}
+.location .viewport{position:relative;margin:10px 0}
+.viewport canvas{width:100%;height:auto;max-height:none;margin:0}
+.viewport span{position:absolute;right:6px;top:6px;background:#10212bde;padding:3px 8px;border-radius:6px}
+.viewport:before,.viewport:after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+.viewport:before{width:100%;border-top:2px dashed white;filter:drop-shadow(0 1px 1px #08171c)}
+.viewport:after{width:11px;height:11px;border:3px solid #112531;box-shadow:0 0 0 2px white;background:var(--accent);border-radius:50%}
+.location svg{background:#0b1f28;margin:8px 0}
+#demo>summary{cursor:pointer;color:#c2e6f0;padding:10px 0}
+@media(max-width:720px){#locations{grid-template-columns:1fr}.location svg text{font-size:20px}}

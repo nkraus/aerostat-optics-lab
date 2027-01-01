@@ -29,6 +29,9 @@ let source=2, sceneKey=''
 const sourceButtons=[...document.querySelectorAll('[data-feed]')]
 const views=[...document.querySelectorAll('[data-view]')]
 views.forEach(tab=>tab.onclick=()=>{
+  if(tab.dataset.view!=='events'){
+    el(tab.dataset.view==='terrain'?'tabTerrain':'consoleTerrain').append(el('actual'))
+  }
   for(const other of views){
     el(other.dataset.view).hidden=tab!==other
     other.setAttribute('aria-pressed',String(tab===other))

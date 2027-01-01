@@ -1,6 +1,6 @@
 # Aerostat optics lab
 
-[Open the simulator](https://nkraus.github.io/aerostat-optics-lab/) or open index.html locally with the adjacent JavaScript files. No installation or network connection is required.
+[Open the simulator](https://nkraus.github.io/aerostat-optics-lab/) or open index.html locally with the adjacent JavaScript files. No installation is required. Automatic map loading uses an internet connection.
 
 ## Ground station console
 
@@ -29,11 +29,13 @@ This educational demo has no hardware interfaces, real camera inputs, navigation
 
 Run `node --test test.js` with Node.js 22. Tests exercise the simulation state in model.js. The browser UI is in app.js, with its ground station illustration and display messages in station.js.
 
-## Local terrain explorer
+## Site terrain
 
-On the Console, type or paste a decimal pair for each site and press Enter or the corresponding Apply button. Examples include `40.31319, -105.64824` and `40.31319° N, 105.64824° W`. An invalid submission leaves the last applied site in place. Use the Terrain tab for separate fields, map clicks or presets. Coordinates anywhere on Earth can serve as session labels. Only the Colorado rectangle below has map, peak and elevation data. Reloading the page or resetting restores the defaults. The map loads the local catalog automatically and highlights the union of both searches. Each list shows up to three nearest named summits, with approximate horizontal distances and grid elevations. A combined AB marker means the points are close together on the map. Sites near an edge may have neighbors outside the catalog.
+On the Console, type or paste a decimal pair for each site and press Enter or the corresponding Apply button. Examples include `40.31319, -105.64824` and `40.31319° N, 105.64824° W`. An invalid submission leaves the last applied site in place. Use the Terrain tab for separate fields, map clicks or presets. Each applied location loads its own north-up relief and west-to-east profile through the center. The Console and Terrain tabs share these views. Public [Mapzen Terrarium tiles](https://github.com/tilezen/joerd/blob/master/docs/formats.md) are requested from AWS by tile ID, revealing the approximate area to the provider. Coordinates near the poles (beyond roughly 85°) may be outside coverage. Each map stretches color across the middle 98% of heights. Graphs and numerical readings retain the original elevation samples, which can include water depths or artifacts. Distances and ground elevations are approximate.
 
-Ground estimates interpolate a six-arcsecond grid. The animation adds each platform’s simulated height to its own ground estimate. Geography does not feed the chart renderer, gimbals or camera pairing. Points represent examples only and imply no permission to operate equipment. Reset restores the two example lakes. Coordinates are processed locally and excluded from CSV logs.
+The Colorado preset map includes named summit data. Reloading the page or resetting restores the defaults. The map loads the local catalog automatically and highlights the union of both searches. Each list shows up to three nearest named summits, with approximate horizontal distances and grid elevations. A combined AB marker means the points are close together on the map. Sites near an edge may have neighbors outside the catalog.
+
+If remote tiles fail, a labeled fallback uses the bundled Colorado grid where a surrounding window fits. Otherwise the view reports unavailable and offers a retry. The animation adds each platform’s simulated height to its own ground estimate. Geography does not feed the chart renderer, gimbals or camera pairing. Points represent examples only and imply no permission to operate equipment. Reset restores the two example lakes. The app excludes coordinates from CSV logs and requests only tile IDs, never the typed coordinate string.
 
 ### Data credits
 
@@ -43,6 +45,6 @@ Ground estimates interpolate a six-arcsecond grid. The animation adds each platf
 
 ## Lens and height comparison
 
-The two charts use independent fictional terrain profiles, never the entered coordinates. The shared height animation moves each viewpoint above a 6 ft baseline. Panels spaced every 3 miles represent 10 ft wide objects centered 10 ft above the profile. The solid arrow ends at the farthest panel with its center clear of intervening terrain and a projected width of at least 20 pixels on a hypothetical 6 µm sensor. The dashed line shows the baseline result.
+The collapsed optional lens comparison uses independent fictional terrain profiles, never the entered coordinates. The shared height animation moves each viewpoint above a 6 ft baseline. Panels spaced every 3 miles represent 10 ft wide objects centered 10 ft above the profile. The solid arrow ends at the farthest panel with its center clear of intervening terrain and a projected width of at least 20 pixels on a hypothetical 6 µm sensor. The dashed line shows the baseline result.
 
 These examples use ideal angular sampling and drawn apparent elevations. They omit atmospheric degradation, separate curvature corrections, mirror clipping and diffraction. Gaps between qualifying markers can be hidden. This is a comparison of sample points, not a real-world visibility or performance prediction.

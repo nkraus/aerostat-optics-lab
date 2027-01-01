@@ -159,3 +159,43 @@ test('focal length changes sampling but never reveals a hidden panel',()=>{
   assert.equal(short.samples[3].state,'Small')
   assert.equal(long.samples[3].state,'Visible')
 })
+
+const relief=require('./elevation')
+test('Terrarium elevations include negative values and fractional meters',()=>{
+  assert.equal(relief.decode(128,0,0),0)
+  assert.equal(relief.decode(127,255,128),-.5)
+  assert.equal(relief.decode(137,219,68),2523.265625)
+})
+test('terrain windows cover both sites and wrap across the date line',()=>{
+  for(const [a,b] of [[40.31319,-105.64824],[0,180],[0,-180],[-80,155],[52.5,13.4]]){
+    const {tiles}=relief.tileWindow(a,b)
+    for(const {path} of tiles){
+      const [z,x,y]=path.split('/').map(Number)
+      assert.ok(x>=0 && x<2**z && y>=0 && y<2**z)
+    }
+    for(const x of [0,255])for(const y of [0,143]){
+      assert.ok(tiles.some(t=>x>=t.dx&&x<t.dx+256&&y>=t.dy&&y<t.dy+256))
+    }
+  }
+  for(const pair of [[90,0],[0,181],[NaN,12]])assert.equal(relief.tileWindow(...pair),null)
+})
+test('profile uses the center row and flags missing heights',()=>{
+  const data=new Float32Array(256*144)
+  data[72*256+128]=98
+  const profile=relief.summary(data)
+  assert.equal(profile.center,98)
+  assert.equal(profile.high,98)
+  assert.equal(profile.line[128],98)
+  assert.equal(profile.line.length,256)
+  data[0]=-32768
+  assert.throws(()=>relief.summary(data))
+})
+test('isolated spikes do not flatten map contrast or modify the elevation samples',()=>{
+  const grid=Float32Array.from({length:100},(_,i)=>i)
+  grid[0]=-5000;grid[99]=6000
+  const scale=relief.colorScale(grid)
+  assert.equal(scale(0),0)
+  assert.equal(scale(99),1)
+  assert.ok(scale(75)-scale(25)>.45)
+  assert.equal(grid[0],-5000)
+})

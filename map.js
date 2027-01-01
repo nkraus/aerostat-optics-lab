@@ -2,6 +2,7 @@ const terrainPanel=(()=>{
   const byId=id=>document.getElementById(id)
   const map=byId('relief'), layer=byId('markers'), radius=byId('radius')
   const groups=['A','B'].map((id,index)=>{
+    const load=elevationView.makePanel(id)
     const box=document.createElement('div')
     box.className='site'
     box.innerHTML=`<label>Site ${id}<select aria-label="Location ${id}"><option value="">Custom point</option></select></label>
@@ -25,8 +26,8 @@ const terrainPanel=(()=>{
       input.removeAttribute('aria-invalid')
       const pair=parsePair(input.value)
       note.textContent=!pair?'Enter a valid pair.':localPoint(...pair)?
-        'Applied · '+(select.value||'Custom point')+' · Terrain available':
-        'Applied · Outside map coverage. No elevation or peaks.'
+        'Applied · '+(select.value||'Custom point')+' · Colorado catalog':
+        'Applied · Outside the Colorado summit catalog.'
     }
     input.oninput=()=>{
       input.removeAttribute('aria-invalid')
@@ -54,14 +55,14 @@ const terrainPanel=(()=>{
       refresh()
     }
     lat.oninput=lon.oninput=()=>{select.value='';sync();refresh()}
-    return {box,lat,lon,select,set,id,index,alt:box.querySelector('.alt')}
+    return {load,box,lat,lon,select,set,id,index,alt:box.querySelector('.alt')}
   })
   let heights=[320,320]
   const feet=v=>Math.round(v).toLocaleString('en-US')+' ft'
   function update(values){
     heights=values.slice()
     groups.forEach(g=>{
-      const text=g.info?'Platform ≈ '+feet(g.info.ground+heights[g.index])+' above sea level':''
+      const text=g.feet!=null?'Platform ≈ '+feet(g.feet+heights[g.index])+' above sea level':''
       if(g.alt.textContent!==text)g.alt.textContent=text
     })
   }
@@ -77,10 +78,14 @@ const terrainPanel=(()=>{
     const near=new Set()
     groups.forEach(g=>{
       const info=g.info=siteInfo(rockies,g.lat.valueAsNumber,g.lon.valueAsNumber,+radius.value)
+      g.load(g.lat.valueAsNumber,g.lon.valueAsNumber,value=>{
+        g.feet=value
+        g.box.querySelector('.ground').textContent=value==null?'':'Ground ≈ '+feet(value)
+        update(heights)
+      })
       const list=g.box.querySelector('ol'),count=g.box.querySelector('.count')
       list.replaceChildren()
-      g.box.querySelector('.ground').textContent=info?'Ground ≈ '+feet(info.ground):''
-      if(!info){count.textContent=latValid(g)?'Outside map coverage. No elevation or peaks.':'Check latitude (−90 to 90) and longitude (−180 to 180).';return}
+      if(!info){count.textContent=latValid(g)?'Outside the Colorado summit catalog.':'Check latitude (−90 to 90) and longitude (−180 to 180).';return}
       const peaks=info.peaks
       count.textContent=peaks.length+' nearby '+(peaks.length===1?'summit':'summits')+(peaks.length>3?' · nearest 3':'')
       for(const p of peaks)near.add(p.name)
