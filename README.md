@@ -7,7 +7,9 @@ Try 500 ft, then select a fault. The middle of each test chart shows how fine de
 ## What the demo models
 
 * Two animated height values move at different fictional rates. Each group of three reel indicators follows its platform. The illustration compresses the ground clearance.
-* Alignment is a timed state. Pairing requires both platforms at a common nonzero height, settled optics, two frames and simulated timestamps within 5 ms.
+* Each of the two mirrors and two telescope mounts has its own simulated pan and tilt settling times. The bars and chart offsets are fictional animation values. They do not measure angular error.
+* Disturb a mount for a temporary interruption, or choose a persistent fault and return to Normal operation to clear it. Pairing resumes after five consecutive simulated pairs with all four locks, matching nonzero heights, both frames present and timestamps within 5 ms. The opening scene is already settled.
+* CSV rows include per-mount lock flags (1 means locked) and the number of consecutive valid pairs, capped at five. The simulated clock advances in 100 ms ticks.
 * The charts use browser canvas blur where supported. The output averages the two frames equally. It can soften a sharp frame and does not reconstruct lost detail.
 * Pause freezes simulated time. Stop blanks the feeds until reset. Reset also clears the local event history.
 

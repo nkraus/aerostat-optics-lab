@@ -14,9 +14,17 @@ label{display:block;color:#c7dbe4}output,b{color:#83edd5}output{float:right}
 svg,canvas{display:block;width:100%;border-radius:10px;margin:12px 0}svg{background:linear-gradient(#173543,#27515a);font:14px monospace}
 canvas{background:#08171c}p{margin:6px 0 14px}footer{font-size:13px;padding:8px 0}a{color:#83edd5}#log{font:13px/1.7 monospace;color:#bad1db;white-space:pre-line}
 @media(max-width:760px){.grid,.feeds{grid-template-columns:1fr}section,aside,article{padding:12px}canvas{max-height:230px;object-fit:contain}}
+
+#tracks{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:12px;margin:14px 0 22px}
+#tracks article{background:#10212b;padding:12px}
+#tracks button{width:100%;margin-top:10px;font-size:14px}
+#tracks label{display:grid;grid-template-columns:40px 1fr;align-items:center;margin-top:8px;font-size:13px}
+progress{width:100%;height:10px;accent-color:#73edd7}
+#tracks article:nth-child(n+3) progress{accent-color:#ffc26d}
+#tracks strong{font-size:13px}
 </style>
 <main>
-<header><div><small>SIMULATION ONLY &nbsp; / &nbsp; 00–500 FT</small><h1>Aerostat optics lab</h1></div><div id="status" role="status"></div></header>
+<header><div><small>SIMULATION ONLY &nbsp; / &nbsp; 0–500 FT</small><h1>Aerostat optics lab</h1></div><div id="status" role="status"></div></header>
 <div class="grid">
 <section><div class="row"><h2>Paired ascent</h2><small id="delta"></small></div>
 <svg id="sky" viewBox="0 0 600 310" role="img" aria-label="Two illustrated platforms with three tethers each above ground telescopes"></svg>
@@ -25,10 +33,13 @@ canvas{background:#08171c}p{margin:6px 0 14px}footer{font-size:13px;padding:8px 
 <aside><label>Shared height <output id="ft"></output><input type="range" min="0" max="500" value="320" id="height"></label>
 <div class="row"><button data-h="0">Park</button><button data-h="320">320 ft</button><button data-h="500">500 ft</button></div>
 <p>Move both platforms and watch the camera pair reacquire alignment.</p>
-<label>Simulated fault<select id="fault"><option value="none">Normal operation</option><option value="stall">Winch stall · B</option><option value="mirror">Mirror misalignment · B</option><option value="clock">Clock drift · B</option><option value="loss">Dropped frames · B</option></select></label>
+<label>Simulated fault<select id="fault"><option value="none">Normal operation</option><option value="stall">Winch stall · B</option><option value="mirror">Mirror misalignment · B</option><option value="scope">Telescope misalignment · A</option><option value="clock">Clock drift · B</option><option value="loss">Dropped frames · B</option></select></label>
 <label>Chart blur <output id="amt"></output><input id="blur" type="range" min="0" max="8" value="3"></label>
 <div class="row"><button id="pause">Pause</button><button id="stop">Stop</button><button id="reset">Reset</button></div>
 </aside></div>
+<div class="row"><h2>Gimbal synchronization</h2><small id="streak"></small></div>
+<p>Each bar shows simulated settling progress. Disturb any mount to interrupt pairing. Both views must stay aligned for five consecutive frame pairs.</p>
+<div id="tracks"></div>
 <div class="row"><h2>Synthetic camera feeds</h2><small id="skew"></small></div>
 <div class="feeds">
 <article>Channel A<canvas width="400" height="230"></canvas><small id="ta"></small></article>
@@ -37,4 +48,4 @@ canvas{background:#08171c}p{margin:6px 0 14px}footer{font-size:13px;padding:8px 
 </div>
 <section><div class="row"><h2>Session events</h2><button id="save">Export CSV</button></div><div id="log"></div></section>
 <footer>Accelerated illustration with generated test charts. No physical sensors, hardware control or flight guidance. <a href="https://github.com/nkraus/aerostat-optics-lab">Source and assumptions</a></footer>
-</main><script src="model.js"></script><script src="app.js"></script></html>
+</main><script src="model.js?v=2"></script><script src="app.js?v=2"></script></html>
