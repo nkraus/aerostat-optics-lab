@@ -42,11 +42,16 @@ progress{width:100%;height:10px;accent-color:#73edd7}
 .count{margin-top:6px;color:#ffdb80}
 @media(max-width:800px){.mapgrid{grid-template-columns:1fr;gap:8px}.site input{min-width:0;font-size:16px!important}}
 </style>
-<link rel="stylesheet" href="console.css">
+<link rel="stylesheet" href="console.css?v=5">
 <main>
 <header><div><h1>Aerostat optics lab</h1><small>Interactive simulation · 0–500 ft</small></div>
 <nav aria-label="Lab views"><button data-view="console" aria-pressed="true">Console</button><button data-view="terrain" aria-pressed="false">Terrain</button><button data-view="events" aria-pressed="false">Event log</button></nav></header>
 <div id="console">
+<section id="manual">
+<h2>Site coordinates</h2>
+<p>Type or paste latitude, longitude in decimal degrees. Use a minus sign for west or south. Only the Colorado map includes elevation and peaks.</p>
+<div id="entries"></div>
+</section>
 <div class="grid">
 <section id="station">
 <div class="row"><h2>Ground station</h2><div id="status" role="status"></div></div>
@@ -66,6 +71,13 @@ progress{width:100%;height:10px;accent-color:#73edd7}
 <div class="row"><button id="pause">Pause</button><button id="stop">Stop</button><button id="reset">Reset</button></div>
 </aside>
 </div>
+<section id="rangeLab">
+<div class="row"><h2>Lens and height comparison</h2><small>Fictional profiles · independent of site coordinates</small></div>
+<p>Use Shared height above to raise both viewpoints. The solid arrow ends at the farthest qualifying panel. The dashed line shows the same lens at ground level.</p>
+<div id="profiles"></div>
+<p>● Visible at 20+ pixels &nbsp; ○ Visible but smaller &nbsp; × Hidden by terrain</p>
+<footer>Each panel is 10 ft wide, centered 10 ft above the illustrated terrain. Sampling assumes 6 µm pixels, a 6 ft telescope height and ideal optics. Vertical scale exaggerated. No weather, mirror clipping or separate curvature corrections. The last panel is 24 miles away.</footer>
+</section>
 <div class="feeds">
 <article><div class="row"><h2>Telescope A</h2><small id="ta"></small></div><canvas id="feedA" width="400" height="230" aria-label="Synthetic chart A"></canvas><span id="a"></span></article>
 <article id="checks"><h2>Computer checks</h2><dl>
@@ -83,7 +95,7 @@ progress{width:100%;height:10px;accent-color:#73edd7}
 </div>
 <section id="terrain" hidden>
 <div class="row"><h2>Colorado Rockies</h2><small>LOCAL TERRAIN · 88 SUMMITS</small></div>
-<p>Pick a place, type coordinates or click the map. Each site's elevation follows its simulated platform. The chart feeds and gimbal settings stay independent of geography.</p>
+<p>Pick a place, type coordinates or click the map. Outside this map, coordinates are labels only. The chart feeds and gimbal settings stay independent of geography.</p>
 <div class="mapgrid">
 <div>
 <div class="coords">
@@ -99,4 +111,4 @@ progress{width:100%;height:10px;accent-color:#73edd7}
 </section>
 <section id="events" hidden><div class="row"><h2>Session events</h2><button id="save">Export CSV</button></div><div id="log"></div></section>
 <footer>Accelerated illustration with generated test charts. No physical sensors, hardware control or flight guidance. <a href="https://github.com/nkraus/aerostat-optics-lab">Source and assumptions</a></footer>
-</main><script src="model.js?v=2"></script><script src="rockies.js"></script><script src="terrain.js"></script><script src="map.js"></script><script src="station.js"></script><script src="app.js?v=4"></script></html>
+</main><script src="model.js?v=2"></script><script src="rockies.js"></script><script src="terrain.js?v=5"></script><script src="map.js?v=5"></script><script src="station.js"></script><script src="ranges.js"></script><script src="app.js?v=5"></script></html>

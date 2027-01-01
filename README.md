@@ -31,7 +31,7 @@ Run `node --test test.js` with Node.js 22. Tests exercise the simulation state i
 
 ## Local terrain explorer
 
-Each site accepts a preset, a map click or decimal coordinates inside the displayed Colorado rectangle. Use negative longitudes. The map loads the local catalog automatically and highlights the union of both searches. Each list shows up to three nearest named summits, with approximate horizontal distances and grid elevations. A combined AB marker means the points are close together on the map. Sites near an edge may have neighbors outside the catalog.
+On the Console, type or paste a decimal pair for each site and press Enter or the corresponding Apply button. Examples include `40.31319, -105.64824` and `40.31319° N, 105.64824° W`. An invalid submission leaves the last applied site in place. Use the Terrain tab for separate fields, map clicks or presets. Coordinates anywhere on Earth can serve as session labels. Only the Colorado rectangle below has map, peak and elevation data. Reloading the page or resetting restores the defaults. The map loads the local catalog automatically and highlights the union of both searches. Each list shows up to three nearest named summits, with approximate horizontal distances and grid elevations. A combined AB marker means the points are close together on the map. Sites near an edge may have neighbors outside the catalog.
 
 Ground estimates interpolate a six-arcsecond grid. The animation adds each platform’s simulated height to its own ground estimate. Geography does not feed the chart renderer, gimbals or camera pairing. Points represent examples only and imply no permission to operate equipment. Reset restores the two example lakes. Coordinates are processed locally and excluded from CSV logs.
 
@@ -40,3 +40,9 @@ Ground estimates interpolate a six-arcsecond grid. The animation adds each platf
 * [USGS GNIS Colorado domestic names](https://prd-tnm.s3.amazonaws.com/StagedProducts/GeographicNames/DomesticNames_CO_Text.zip) provides 88 Summit records and nine example places.
 * [Mapzen Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) via AWS Open Data, [N40W106](https://s3.amazonaws.com/elevation-tiles-prod/skadi/N40/N40W106.hgt.gz), provides the map relief, six-arcsecond site grid and nearest native cell estimates at named summits. [Terrain source credits](https://github.com/tilezen/joerd/blob/master/docs/attribution.md). These elevations are approximate, not surveyed summit heights.
 * The bundled snapshot covers 40.20–40.45° north, −105.85 to −105.45° longitude. No live service or API key is required.
+
+## Lens and height comparison
+
+The two charts use independent fictional terrain profiles, never the entered coordinates. The shared height animation moves each viewpoint above a 6 ft baseline. Panels spaced every 3 miles represent 10 ft wide objects centered 10 ft above the profile. The solid arrow ends at the farthest panel with its center clear of intervening terrain and a projected width of at least 20 pixels on a hypothetical 6 µm sensor. The dashed line shows the baseline result.
+
+These examples use ideal angular sampling and drawn apparent elevations. They omit atmospheric degradation, separate curvature corrections, mirror clipping and diffraction. Gaps between qualifying markers can be hidden. This is a comparison of sample points, not a real-world visibility or performance prediction.

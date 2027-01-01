@@ -125,3 +125,37 @@ test('missing B breaks one link and clears the combined view',()=>{
   for(let i=0;i<5;i++) advance(s)
   assert.equal(stationInfo(s,readout(s),2,false).pair,'Combined view ready')
 })
+
+const {parsePair}=require('./terrain')
+test('manual pairs support signed decimals and hemisphere notation',()=>{
+  for(const input of ['40.32, -105.61','40.32 −105.61','40.32° N, 105.61° W','40.32n 105.61w']){
+    assert.deepEqual(parsePair(input),[40.32,-105.61])
+  }
+  assert.deepEqual(parsePair('12.3 S, 85 E'),[-12.3,85])
+  assert.deepEqual(parsePair('0,0'),[0,0])
+})
+test('valid coordinates do not require terrain coverage',()=>{
+  assert.deepEqual(parsePair('-90, 180'),[-90,180])
+  assert.equal(localPoint(...parsePair('-90, 180')),null)
+})
+test('malformed, contradictory and out-of-range entries are rejected',()=>{
+  for(const input of ['','1,','91,1','1,181','1,2,3','40 W,105 N','-10 N,20 E','1e3,2','NaN,5','1,,2']){
+    assert.equal(parsePair(input),null,input)
+  }
+})
+
+const {examples}=require('./ranges')
+test('raising the viewpoint can reveal another panel without changing image scale',()=>{
+  const low=examples(1,320,1600),high=examples(1,500,1600)
+  assert.equal(low.last,15)
+  assert.equal(high.last,21)
+  assert.equal(low.samples[6].pixels,high.samples[6].pixels)
+})
+test('focal length changes sampling but never reveals a hidden panel',()=>{
+  const short=examples(0,320,400),long=examples(0,320,1600)
+  assert.equal(short.last,6)
+  assert.equal(short.samples[2].state,'Hidden')
+  assert.equal(long.samples[2].state,'Hidden')
+  assert.equal(short.samples[3].state,'Small')
+  assert.equal(long.samples[3].state,'Visible')
+})

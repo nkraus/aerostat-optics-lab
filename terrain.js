@@ -1,3 +1,15 @@
+function parsePair(text){
+  const parts=text.trim().replaceAll('−','-').match(/^([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*°?\s*([NS]?)(?:\s*,\s*|\s+)([+-]?(?:\d+(?:\.\d+)?|\.\d+))\s*°?\s*([EW]?)$/i)
+  if(!parts)return null
+  function signed(value,dir){
+    if(!dir)return Number(value)
+    const negative=/[SW]/i.test(dir)
+    if((value.startsWith('-')&&!negative)||(value.startsWith('+')&&negative))return NaN
+    return Math.abs(Number(value))*(negative?-1:1)
+  }
+  const lat=signed(parts[1],parts[2]),lon=signed(parts[3],parts[4])
+  return Math.abs(lat)<=90&&Math.abs(lon)<=180?[lat,lon]:null
+}
 // The map and the lookup share a single local, north-up grid.
 function localPoint(lat,lon) {
   if(!Number.isFinite(lat)||!Number.isFinite(lon)||
@@ -19,4 +31,4 @@ function siteInfo(data,lat,lon,radius){
   }).filter(p=>p.miles<=radius).sort((a,b)=>a.miles-b.miles)
   return {...point,ground,peaks}
 }
-if(typeof module!=='undefined') module.exports={localPoint,siteInfo}
+if(typeof module!=='undefined') module.exports={localPoint,siteInfo,parsePair}

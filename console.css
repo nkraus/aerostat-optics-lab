@@ -39,3 +39,28 @@ dd{margin:0;font-weight:600}
 @media(max-width:900px){.grid{grid-template-columns:1fr}aside{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:16px}aside hr{display:none}aside h2{grid-column:1/-1}.feeds{grid-template-columns:1fr 1fr}#checks{grid-column:1/-1;grid-row:1}.feeds article{padding:12px}}
 @media(max-width:600px){aside{display:flex;align-items:stretch}nav{width:100%}nav button{flex:1;font-size:14px;padding:9px 2px}#station{padding:9px}.feeds{gap:8px}.feeds h2{font-size:15px}.feeds span{font-size:12px}#screenName{top:33%}#sky{font-size:25px}}
 @media(prefers-reduced-motion:reduce){button{transition:none}}
+#manual{margin-top:16px;padding:14px 18px}
+#manual p{font-size:14px;margin:3px 0 10px}
+#entries{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#entries form{min-width:0}
+#entries form>div:first-of-type{display:flex;gap:8px;margin:5px 0}
+#entries input{min-width:0;margin:0;border:1px solid #47616c;border-radius:8px;padding:9px;background:#0a1b24;color:inherit;font:16px system-ui}
+#entries input[aria-invalid=true]{border-color:#ff947e}
+#entries button{white-space:nowrap;background:#73edd7;color:#10212b;font-weight:600}
+#entries form+form button{background:#ffc26d}
+#entries button:hover{filter:brightness(1.1)}
+#entries [role=status]{font-size:13px;color:#b9cdd5}
+#entries form:has([aria-invalid=true]) [role=status]{color:#ffab95}
+@media(max-width:700px){#entries{grid-template-columns:1fr;gap:14px}#manual{padding:12px}}
+#profiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.plot h3{margin:0;font-size:17px}
+.plot strong{color:#73edd7}
+.plot+.plot strong{color:#ffc26d}
+.plot label{display:block;margin-top:6px}
+.plot select{margin:3px 0;font-size:15px}
+.plot svg{fill:#e5f4fc;font:15px system-ui;background:#0d202c}
+.plot table{width:100%;text-align:left;font-size:14px}
+.plot summary{color:#a6d4e6;cursor:pointer;padding:6px 0}
+#rangeLab p{font-size:14px}
+#rangeLab>p:last-of-type{margin:14px 0 0}
+@media(max-width:740px){#profiles{grid-template-columns:1fr}.plot svg{font-size:17px}}

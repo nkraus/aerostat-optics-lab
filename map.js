@@ -6,23 +6,54 @@ const terrainPanel=(()=>{
     box.className='site'
     box.innerHTML=`<label>Site ${id}<select aria-label="Location ${id}"><option value="">Custom point</option></select></label>
       <div class="coords">
-      <label>Latitude<input aria-label="Latitude ${id}" required min="40.2" max="40.45" step="any" type="number"></label>
-      <label>Longitude<input aria-label="Longitude ${id}" required min="-105.85" max="-105.45" step="any" type="number"></label></div>
+      <label>Latitude<input aria-label="Latitude ${id}" required min="-90" max="90" step="any" type="number"></label>
+      <label>Longitude<input aria-label="Longitude ${id}" required min="-180" max="180" step="any" type="number"></label></div>
       <div class="ground"></div><div class="alt"></div>
       <div class="count" aria-live="polite"></div><ol></ol>`
     byId('sites').append(box)
     const select=box.querySelector('select'),[lat,lon]=box.querySelectorAll('input')
     rockies.places.forEach(([name])=>select.add(new Option(name,name)))
+    const form=document.createElement('form')
+    form.innerHTML=`<label for="pair${id}">Site ${id} · Latitude, longitude</label>
+      <div><input id="pair${id}" type="text" placeholder="40.31319, -105.64824" autocomplete="off" spellcheck="false" aria-describedby="note${id}">
+      <button type="submit">Apply ${id}</button></div>
+      <div id="note${id}" role="status"></div>`
+    byId('entries').append(form)
+    const input=form.querySelector('input'),note=byId('note'+id)
+    function sync(){
+      input.value=lat.value+', '+lon.value
+      input.removeAttribute('aria-invalid')
+      const pair=parsePair(input.value)
+      note.textContent=!pair?'Enter a valid pair.':localPoint(...pair)?
+        'Applied · '+(select.value||'Custom point')+' · Terrain available':
+        'Applied · Outside map coverage. No elevation or peaks.'
+    }
+    input.oninput=()=>{
+      input.removeAttribute('aria-invalid')
+      note.textContent='Pending · Press Enter or Apply '+id
+    }
+    form.onsubmit=e=>{
+      e.preventDefault()
+      const pair=parsePair(input.value)
+      if(!pair){
+        input.setAttribute('aria-invalid','true')
+        note.textContent='Not applied. Use latitude −90 to 90, then longitude −180 to 180.'
+        input.focus()
+        return
+      }
+      set(...pair)
+      refresh()
+    }
     function set(a,b,name=''){
-      lat.value=a;lon.value=b;select.value=name
+      lat.value=a;lon.value=b;select.value=name;sync()
     }
     select.onchange=()=>{
       const place=rockies.places.find(p=>p[0]===select.value)
       if(place)set(place[1],place[2],place[0])
-      else lat.focus()
+      else {lat.focus();sync()}
       refresh()
     }
-    lat.oninput=lon.oninput=()=>{select.value='';refresh()}
+    lat.oninput=lon.oninput=()=>{select.value='';sync();refresh()}
     return {box,lat,lon,select,set,id,index,alt:box.querySelector('.alt')}
   })
   let heights=[320,320]
@@ -40,6 +71,7 @@ const terrainPanel=(()=>{
     node.className=cls;node.textContent=text;node.title=title
     layer.append(node)
   }
+  function latValid(g){return g.lat.validity.valid && g.lon.validity.valid}
   function refresh(){
     layer.replaceChildren()
     const near=new Set()
@@ -48,7 +80,7 @@ const terrainPanel=(()=>{
       const list=g.box.querySelector('ol'),count=g.box.querySelector('.count')
       list.replaceChildren()
       g.box.querySelector('.ground').textContent=info?'Ground ≈ '+feet(info.ground):''
-      if(!info){count.textContent='Enter coordinates inside the map bounds.';return}
+      if(!info){count.textContent=latValid(g)?'Outside map coverage. No elevation or peaks.':'Check latitude (−90 to 90) and longitude (−180 to 180).';return}
       const peaks=info.peaks
       count.textContent=peaks.length+' nearby '+(peaks.length===1?'summit':'summits')+(peaks.length>3?' · nearest 3':'')
       for(const p of peaks)near.add(p.name)
