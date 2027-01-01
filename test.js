@@ -101,3 +101,27 @@ test('Chasm Lake and Bear Lake show distinct nearby peaks',()=>{
   assert.equal(names('Bear Lake')[0],'Glacier Knobs')
   assert.ok(names('Chasm Lake').includes('Longs Peak'))
 })
+
+const {stationInfo,drawStation}=require('./station')
+test('computer source selector leaves readiness unchanged',()=>{
+  const s=start()
+  for(const [index,label] of ['Telescope A','Telescope B','Combined'].entries()){
+    const info=stationInfo(s,readout(s),index,false)
+    assert.equal(info.screenName,label)
+    assert.equal(info.pair,'Combined view ready')
+    assert.equal(info.valid,'5 / 5')
+  }
+})
+test('missing B breaks one link and clears the combined view',()=>{
+  const s=start()
+  scenario(s,'loss')
+  const info=stationInfo(s,readout(s),2,false)
+  assert.equal(info.skew,'No pair')
+  assert.equal(info.valid,'0 / 5')
+  assert.equal(info.pair,'Combined view withheld')
+  assert.equal(drawStation(s,false).match(/<animateMotion/g).length,1)
+  assert.ok(!drawStation(s,true).includes('animateMotion'))
+  scenario(s,'none')
+  for(let i=0;i<5;i++) advance(s)
+  assert.equal(stationInfo(s,readout(s),2,false).pair,'Combined view ready')
+})

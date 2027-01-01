@@ -42,9 +42,46 @@ progress{width:100%;height:10px;accent-color:#73edd7}
 .count{margin-top:6px;color:#ffdb80}
 @media(max-width:800px){.mapgrid{grid-template-columns:1fr;gap:8px}.site input{min-width:0;font-size:16px!important}}
 </style>
+<link rel="stylesheet" href="console.css">
 <main>
-<header><div><small>SIMULATION ONLY &nbsp; / &nbsp; 0–500 FT</small><h1>Aerostat optics lab</h1></div><div id="status" role="status"></div></header>
-<section id="terrain">
+<header><div><h1>Aerostat optics lab</h1><small>Interactive simulation · 0–500 ft</small></div>
+<nav aria-label="Lab views"><button data-view="console" aria-pressed="true">Console</button><button data-view="terrain" aria-pressed="false">Terrain</button><button data-view="events" aria-pressed="false">Event log</button></nav></header>
+<div id="console">
+<div class="grid">
+<section id="station">
+<div class="row"><h2>Ground station</h2><div id="status" role="status"></div></div>
+<div id="scene">
+<svg id="sky" viewBox="0 0 900 480" role="img" aria-label="Two tethered aerostats and two ground telescopes connected to a central computer"></svg>
+<canvas width="400" height="230" id="monitor" aria-label="Computer monitor"></canvas>
+<div id="screenName"></div>
+</div>
+<div class="selector" aria-label="Monitor source" role="group"><button data-feed="0" aria-pressed="false">Telescope A</button><button data-feed="2" aria-pressed="true">Combined</button><button data-feed="1" aria-pressed="false">Telescope B</button></div>
+<p id="lock"></p>
+</section>
+<aside><h2>Simulation controls</h2><label>Shared height <output id="ft"></output><input type="range" min="0" max="500" value="320" id="height"></label>
+<div class="row"><button data-h="0">Park</button><button data-h="320">320 ft</button><button data-h="500">500 ft</button></div>
+<hr>
+<label>Simulated fault<select id="fault"><option value="none">Normal operation</option><option value="stall">Winch stall · B</option><option value="mirror">Mirror misalignment · B</option><option value="scope">Telescope misalignment · A</option><option value="clock">Clock drift · B</option><option value="loss">Dropped frames · B</option></select></label>
+<label>Chart blur <output id="amt"></output><input id="blur" type="range" min="0" max="8" value="3"></label>
+<div class="row"><button id="pause">Pause</button><button id="stop">Stop</button><button id="reset">Reset</button></div>
+</aside>
+</div>
+<div class="feeds">
+<article><div class="row"><h2>Telescope A</h2><small id="ta"></small></div><canvas id="feedA" width="400" height="230" aria-label="Synthetic chart A"></canvas><span id="a"></span></article>
+<article id="checks"><h2>Computer checks</h2><dl>
+<div><dt>Height gap</dt><dd id="delta"></dd></div>
+<div><dt>Mounts locked</dt><dd id="locks"></dd></div>
+<div><dt>Frame offset</dt><dd id="skew"></dd></div>
+<div><dt>Valid pairs</dt><dd id="valid"></dd></div>
+</dl><b id="pair"></b>
+<button id="drop">Test feed loss</button></article>
+<article><div class="row"><h2>Telescope B</h2><small id="tb"></small></div><canvas id="feedB" width="400" height="230" aria-label="Synthetic chart B"></canvas><span id="b"></span></article>
+</div>
+<div class="row"><h2>Gimbal synchronization</h2><small id="streak"></small></div>
+<p>Each bar shows simulated settling progress. Disturb any mount to interrupt pairing. Both views must stay aligned for five consecutive frame pairs.</p>
+<div id="tracks"></div>
+</div>
+<section id="terrain" hidden>
 <div class="row"><h2>Colorado Rockies</h2><small>LOCAL TERRAIN · 88 SUMMITS</small></div>
 <p>Pick a place, type coordinates or click the map. Each site's elevation follows its simulated platform. The chart feeds and gimbal settings stay independent of geography.</p>
 <div class="mapgrid">
@@ -60,27 +97,6 @@ progress{width:100%;height:10px;accent-color:#73edd7}
 </div>
 <footer>Approximate heights from <a href="https://registry.opendata.aws/terrain-tiles/">Mapzen Terrain Tiles</a>. Names from <a href="https://www.usgs.gov/us-board-on-geographic-names/domestic-names">USGS GNIS</a>. Only peaks inside the displayed area are included.</footer>
 </section>
-<div class="grid">
-<section><div class="row"><h2>Paired ascent</h2><small id="delta"></small></div>
-<svg id="sky" viewBox="0 0 600 310" role="img" aria-label="Two illustrated platforms with three tethers each above ground telescopes"></svg>
-<div class="row"><span id="a"></span><span id="b"></span></div>
-<p id="lock"></p></section>
-<aside><label>Shared height <output id="ft"></output><input type="range" min="0" max="500" value="320" id="height"></label>
-<div class="row"><button data-h="0">Park</button><button data-h="320">320 ft</button><button data-h="500">500 ft</button></div>
-<p>Move both platforms and watch the camera pair reacquire alignment.</p>
-<label>Simulated fault<select id="fault"><option value="none">Normal operation</option><option value="stall">Winch stall · B</option><option value="mirror">Mirror misalignment · B</option><option value="scope">Telescope misalignment · A</option><option value="clock">Clock drift · B</option><option value="loss">Dropped frames · B</option></select></label>
-<label>Chart blur <output id="amt"></output><input id="blur" type="range" min="0" max="8" value="3"></label>
-<div class="row"><button id="pause">Pause</button><button id="stop">Stop</button><button id="reset">Reset</button></div>
-</aside></div>
-<div class="row"><h2>Gimbal synchronization</h2><small id="streak"></small></div>
-<p>Each bar shows simulated settling progress. Disturb any mount to interrupt pairing. Both views must stay aligned for five consecutive frame pairs.</p>
-<div id="tracks"></div>
-<div class="row"><h2>Synthetic camera feeds</h2><small id="skew"></small></div>
-<div class="feeds">
-<article>Channel A<canvas width="400" height="230"></canvas><small id="ta"></small></article>
-<article>Channel B<canvas width="400" height="230"></canvas><small id="tb"></small></article>
-<article>Paired output<canvas width="400" height="230"></canvas><small id="pair"></small></article>
-</div>
-<section><div class="row"><h2>Session events</h2><button id="save">Export CSV</button></div><div id="log"></div></section>
+<section id="events" hidden><div class="row"><h2>Session events</h2><button id="save">Export CSV</button></div><div id="log"></div></section>
 <footer>Accelerated illustration with generated test charts. No physical sensors, hardware control or flight guidance. <a href="https://github.com/nkraus/aerostat-optics-lab">Source and assumptions</a></footer>
-</main><script src="model.js?v=2"></script><script src="rockies.js"></script><script src="terrain.js"></script><script src="map.js"></script><script src="app.js?v=3"></script></html>
+</main><script src="model.js?v=2"></script><script src="rockies.js"></script><script src="terrain.js"></script><script src="map.js"></script><script src="station.js"></script><script src="app.js?v=4"></script></html>

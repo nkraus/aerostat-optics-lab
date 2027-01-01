@@ -1,5 +1,5 @@
 const el=id=>document.getElementById(id)
-const screens=Array.from(document.querySelectorAll('canvas'),c=>c.getContext('2d'))
+const screens=['feedA','feedB','monitor'].map(id=>el(id).getContext('2d'))
 const presets=[...document.querySelectorAll('[data-h]')]
 let s=start(), paused=false, events=[], previous='', priorLocks=''
 const cards=tracks.map(({name},i)=>{
@@ -25,19 +25,38 @@ function showTracks(r){
   })
   el('streak').textContent=r.locks.filter(Boolean).length+'/4 LOCKED · '+(r.block?0:s.streak)+'/'+windowSize+' PAIRS'
 }
-function rig(x,h,i){
-  const y=230-h*.35, color=i?'#ffc26d':'#73edd7'
-  const lines=[-86,-28,86].map(dx=>`
-    <path d="M${x} ${y+14}L${x+dx} 281" stroke="${color}" opacity=".75"/>
-    <rect x="${x+dx-6}" y="277" width="12" height="9" fill="${color}"/>`).join('')
-  return lines+`<g transform="translate(${x} ${y})">
-    <path d="M30 0L52 -16V16Z" fill="${color}"/><ellipse rx="42" ry="16" fill="${color}"/>
-    <text y="5" fill="#092432" text-anchor="middle">${i?'B':'A'}</text>
-    <path d="M0 16V26" stroke="white"/>
-    <path d="M-10 26H10" transform="rotate(${-36+s.remaining[2*i][1]*3} 0 26)" stroke="white" stroke-width="4"/>
-    </g><path d="M${x} 271V${y+26}" stroke="white" stroke-dasharray="3 5"/>
-    <path d="M${x-10} 282l10 -12 10 12" fill="none" stroke="white" stroke-width="3"/>
-    <rect x="${x-6}" y="262" width="12" height="14" transform="rotate(${s.remaining[2*i+1][1]*3} ${x} 270)" fill="white"/>`
+let source=2, sceneKey=''
+const sourceButtons=[...document.querySelectorAll('[data-feed]')]
+const views=[...document.querySelectorAll('[data-view]')]
+views.forEach(tab=>tab.onclick=()=>{
+  for(const other of views){
+    el(other.dataset.view).hidden=tab!==other
+    other.setAttribute('aria-pressed',String(tab===other))
+  }
+})
+sourceButtons.forEach(button=>button.onclick=()=>{
+  source=Number(button.dataset.feed)
+  render()
+})
+el('drop').onclick=()=>{
+  setFault(s.fault==='loss'?'none':'loss')
+}
+function monitor(r){
+  const ctx=screens[2], info=stationInfo(s,r,source,paused)
+  if(source!==2)ctx.drawImage(screens[source].canvas,0,0)
+  else if(r.ready){
+    ctx.drawImage(screens[0].canvas,0,0)
+    ctx.globalAlpha=.5
+    ctx.drawImage(screens[1].canvas,0,0)
+    ctx.globalAlpha=1
+  }else blank(ctx,r.state)
+  for(const btn of sourceButtons)btn.setAttribute('aria-pressed',String(+btn.dataset.feed===source))
+  for(const [key,value] of Object.entries(info)){
+    if(el(key).textContent!==value)el(key).textContent=value
+  }
+  el('drop').disabled=s.stopped||paused
+  el('drop').textContent=s.fault==='loss'?'Restore feed B':'Test feed loss'
+  el('pair').style.color=r.ready?'#83edd5':'#ffc26d'
 }
 function chart(c,i){
   c.save()
@@ -69,7 +88,7 @@ function blank(c,label){
 }
 function record(message){
   events.push([s.tick,message,...s.heights.map(h=>h.toFixed(1)),s.target,s.fault,...readout(s).locks.map(Number),s.streak])
-  el('log').textContent=events.slice(-5).reverse().map(e=>'#'+e[0]+'   '+e[1]+'   ·   '+e[2]+' / '+e[3]+' ft').join('\n')
+  el('log').textContent=events.slice(-100).reverse().map(e=>'#'+e[0]+'   '+e[1]+'   ·   '+e[2]+' / '+e[3]+' ft').join('\n')
 }
 function render(){
   const r=readout(s), missing=s.fault==='loss'
@@ -85,11 +104,12 @@ function render(){
   priorLocks=flags
   el('ft').textContent=s.target+' ft'
   el('amt').textContent=el('blur').value+' / 8'
-  el('sky').innerHTML=[0,100,200,300,400,500].map(h=>
-    `<path d="M50 ${230-h*.35}H586" stroke="#46707a" stroke-dasharray="3 6"/><text x="9" y="${235-h*.35}" fill="#c4d9dd">${h}</text>`).join('')+
-    '<path fill="#102932" d="M0 274L62 248 115 272 285 262 380 276 550 253 600 263V310H0Z"/>'+
-    rig(175,s.heights[0],0)+rig(445,s.heights[1],1)
-  el('delta').textContent='GAP '+Math.abs(s.heights[0]-s.heights[1]).toFixed(1)+' FT'
+  const still=paused||matchMedia('(prefers-reduced-motion: reduce)').matches
+  const key=JSON.stringify([s.heights,s.remaining,s.stopped,s.fault,still])
+  if(key!==sceneKey){
+    el('sky').innerHTML=drawStation(s,still)
+    sceneKey=key
+  }
   s.heights.forEach((h,i)=>{
     const direction=s.stopped||paused||s.fault==='stall'||h===s.target?'hold':h<s.target?'out':'in'
     el(i?'b':'a').textContent=(i?'B':'A')+' · '+h.toFixed(1)+' ft · 3 reels '+direction
@@ -97,17 +117,7 @@ function render(){
     else chart(screens[i],i)
     el(i?'tb':'ta').textContent=s.stopped||(i&&missing)?'—':r.times[i]+' ms'
   })
-  el('lock').textContent=s.stopped?'Simulation stopped. Reset to restart.':s.fault==='stall'?'Both platforms held after a simulated stall.':
-    r.state==='Parked'?'Both platforms parked.':r.aligned?'Virtual mirrors and telescope gimbals aligned.':'Waiting for both virtual optical paths to settle.'
-  el('skew').textContent=missing||s.stopped?'NO PAIR':'TIME OFFSET '+(r.times[1]-r.times[0])+' MS'
-  const output=screens[2]
-  if(r.ready){
-    output.drawImage(screens[0].canvas,0,0)
-    output.globalAlpha=.5
-    output.drawImage(screens[1].canvas,0,0)
-    output.globalAlpha=1
-  }else blank(output,r.state)
-  el('pair').textContent=r.ready?'50 / 50 blend':'Output withheld'
+  monitor(r)
   el('pause').textContent=paused?'Resume':'Pause'
   for(const c of [...presets,...['height','pause','stop','fault','blur'].map(el)])c.disabled=s.stopped
 }
@@ -116,13 +126,19 @@ function setHeight(h){
 }
 el('height').oninput=e=>setHeight(+e.target.value)
 presets.forEach(b=>b.onclick=()=>setHeight(+b.dataset.h))
-el('fault').onchange=e=>{scenario(s,e.target.value);record('Scenario changed');render()}
+function setFault(value){
+  el('fault').value=value
+  scenario(s,value)
+  record('Scenario changed')
+  render()
+}
+el('fault').onchange=e=>setFault(e.target.value)
 el('blur').oninput=render
 el('pause').onclick=()=>{paused=!paused;render()}
 el('stop').onclick=()=>{s.stopped=true;s.streak=0;paused=false;render()}
 el('reset').onclick=()=>{
   terrainPanel.reset()
-  s=start();paused=false;previous='';events=[]
+  s=start();source=2;paused=false;previous='';events=[]
   el('height').value=320;el('fault').value='none';el('blur').value=3;render()
 }
 el('save').onclick=()=>{

@@ -2,6 +2,16 @@
 
 [Open the simulator](https://nkraus.github.io/aerostat-optics-lab/) or open index.html locally with the adjacent JavaScript files. No installation or network connection is required.
 
+## Ground station console
+
+The computer between the telescopes shows either synthetic input or the combined image. Teal connects telescope A and amber connects B. A dashed red cable means that channel is unavailable. Moving dots represent frames traveling to the computer. The display respects reduced motion preferences.
+
+1. Select **Test feed loss**. The computer withholds the combined image and shows why.
+2. Select **Telescope A** to inspect the remaining chart.
+3. Select **Restore feed B**, then **Combined**. Watch the computer check the two timestamps, height gap, four mount locks and five consecutive frame pairs.
+
+Switch between Console, Terrain and Event log without resetting the session. The log shows up to 100 recent events and exports the full session.
+
 Try 500 ft, then select a fault. The middle of each test chart shows how fine detail disappears under artificial blur. Inspect the paired output and export the session events before resetting.
 
 ## What the demo models
@@ -17,7 +27,7 @@ This educational demo has no hardware interfaces, real camera inputs, navigation
 
 ## Tests
 
-Run `node --test test.js` with Node.js 22. Tests exercise the simulation state in model.js. The browser UI is in app.js.
+Run `node --test test.js` with Node.js 22. Tests exercise the simulation state in model.js. The browser UI is in app.js, with its ground station illustration and display messages in station.js.
 
 ## Local terrain explorer
 
